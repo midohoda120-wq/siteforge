@@ -233,8 +233,10 @@ return { option_id: option.id, count: countResult.count || 0 };
     : [];
   collectIds(pollOptionsForTranslations);
   for (const placement of activeSponsorPlacements) {
-    const sponsor = placement.sponsors as Record<string, unknown> | null;
-    if (sponsor?.id) translationIds.add(String(sponsor.id));
+    const sponsorRows = placement.sponsors as unknown as Record<string, unknown>[];
+    for (const sponsor of sponsorRows || []) {
+      if (sponsor?.id) translationIds.add(String(sponsor.id));
+    }
   }
 
   const translationResult = await supabase.from('content_translations')
@@ -253,8 +255,7 @@ return { option_id: option.id, count: countResult.count || 0 };
   applyContentTranslations('site_link', (linksRes.data || []) as Record<string, unknown>[], translationRows);
   applyContentTranslations('sponsor_placement', activeSponsorPlacements as Record<string, unknown>[], translationRows);
   const sponsorRecords = activeSponsorPlacements
-    .map((placement) => placement.sponsors as Record<string, unknown> | null)
-    .filter((sponsor): sponsor is Record<string, unknown> => Boolean(sponsor));
+    .flatMap((placement) => (placement.sponsors || []) as unknown as Record<string, unknown>[]);
   applyContentTranslations('sponsor', sponsorRecords, translationRows);
   // Count at most one impression per IP/UA fingerprint and placement every 30 minutes.
   // This keeps ordinary refreshes and simple bot loops from inflating sponsor reporting.
