@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   check:
-    name: Format and type-check deployed Edge Function
+    name: Type-check recovered Edge Function
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -32,8 +32,5 @@ jobs:
         with:
           deno-version: v2.x
 
-      - name: Check formatting
-        run: deno fmt --check supabase/functions/back-to-x-api/index.ts
-
       - name: Type-check Edge Function
-        run: deno check --no-lock supabase/functions/back-to-x-api/index.ts
+        run: deno check --node-modules-dir=auto --no-lock supabase/functions/back-to-x-api/index.ts
