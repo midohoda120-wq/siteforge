@@ -27,7 +27,9 @@ const copy = {
     chooseLanguage:"Choose your language",
     languageNote:"You can change this any time from your account.",
     languagePrivacy:"Your language preference is saved on this device. When you create an account, it is saved to your profile too.",
-    navExperience:"The experience",navEpisodes:"Episodes",navStories:"Stories",navVote:"Your choice",navJoin:"Join the show",
+    navExperience:"The experience",navEpisodes:"Episodes",navCast:"Cast",navPartners:"Partners",navStories:"Stories",navVote:"Your choice",navJoin:"Join the show",
+    castEyebrow:"THE PEOPLE BEHIND THE STORY",castTitle:"Meet the people.",castIntro:"Meet the participants and people whose stories shape the experience.",
+    partnersEyebrow:"WITH THE SUPPORT OF",partnersTitle:"Our partners.",partnersIntro:"The organisations supporting the experience.",visitPartner:"Visit partner",
     languageButton:"EN / AR",signIn:"Sign in",heroKicker:"A NEW KIND OF STORY PLATFORM",heroTitle:"Some stories deserve another ending.",
     heroDescription:"A place for honest stories, meaningful choices and the moments that change what comes next.",
     exploreExperience:"Explore the experience",joinBackToX:"Enter Back to X",heroNote:"Your story. Your choice. Your next chapter.",
@@ -83,7 +85,9 @@ const copy = {
     chooseLanguage:"اختر لغتك",
     languageNote:"يمكنك تغيير اللغة في أي وقت من حسابك.",
     languagePrivacy:"سنحفظ اختيارك على هذا الجهاز، وعند إنشاء حساب سنحفظه في ملفك الشخصي أيضًا.",
-    navExperience:"التجربة",navEpisodes:"الحلقات",navStories:"الحكايات",navVote:"اختيارك",navJoin:"شارك في البرنامج",
+    navExperience:"التجربة",navEpisodes:"الحلقات",navCast:"المشاركون",navPartners:"الشركاء",navStories:"الحكايات",navVote:"اختيارك",navJoin:"شارك في البرنامج",
+    castEyebrow:"أصحاب الحكاية",castTitle:"تعرّف على المشاركين.",castIntro:"تعرّف على المشاركين والأشخاص الذين تشكّل حكاياتهم هذه التجربة.",
+    partnersEyebrow:"بدعم من",partnersTitle:"شركاؤنا.",partnersIntro:"الجهات التي تدعم هذه التجربة.",visitPartner:"زيارة الشريك",
     languageButton:"ع / EN",signIn:"تسجيل الدخول",heroKicker:"منصة مختلفة للحكايات",heroTitle:"بعض الحكايات تستحق نهاية مختلفة.",
     heroDescription:"مساحة للحكايات الصادقة والاختيارات التي تعني شيئًا، واللحظات التي تغيّر ما يأتي بعدها.",
     exploreExperience:"اكتشف التجربة",joinBackToX:"ادخل إلى Back to X",heroNote:"حكايتك. اختيارك. فصلك القادم.",
@@ -335,6 +339,17 @@ function contentValue(record, key, fallback) {
   return localizedValue(record, key, state.locale || "en", fallback || key);
 }
 
+function mediaUrl(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  const external = safeExternalUrl(raw);
+  if (external) return external;
+  const path = raw.replace(/^\/+/, "");
+  const segments = path.split("/");
+  if (!path || segments.some((segment) => !segment || segment === "." || segment === "..")) return "";
+  return SUPABASE_URL + "/storage/v1/object/public/back-to-x-media/" + segments.map(encodeURIComponent).join("/");
+}
+
 function renderPublicContent() {
   if (!state.content) return;
   const settings = state.content.settings || {};
@@ -364,6 +379,54 @@ function renderPublicContent() {
         "</div></article>";
     }).join("");
   }
+
+  const cast = state.content.cast || [];
+  $("cast").classList.toggle("is-hidden", cast.length === 0);
+  $("castNav").classList.toggle("is-hidden", cast.length === 0);
+  if (cast.length) {
+    $("castGrid").innerHTML = cast.map((person) => {
+      const name = contentValue(person, "public_name") || person.public_name || person.full_name || t("noCast");
+      const role = contentValue(person, "role") || person.role || "";
+      const bio = contentValue(person, "bio") || person.bio || "";
+      const image = mediaUrl(person.image_path);
+      return '<article class="content-card cast-card">' +
+        (image ? '<div class="cast-photo"><img src="' + escapeHTML(image) + '" alt="' + escapeHTML(name) + '" loading="lazy"></div>' : '<div class="cast-photo cast-photo-empty">X</div>') +
+        '<div class="content-card-body"><div class="content-meta">' + escapeHTML(role) + '</div><h3>' + escapeHTML(name) + '</h3><p>' + escapeHTML(bio) + '</p></div></article>';
+    }).join("");
+  }
+
+  const placements = state.content.sponsorPlacements || [];
+  const sponsorCards = placements.map((placement) => {
+    const related = Array.isArray(placement.sponsors) ? placement.sponsors : (placement.sponsors ? [placement.sponsors] : []);
+    const sponsor = related[0] || {};
+    const name = contentValue(sponsor, "display_name") || sponsor.display_name || t("partnersTitle");
+    const title = contentValue(placement, "title") || placement.title || name;
+    const description = contentValue(placement, "description") || placement.description || "";
+    const logo = mediaUrl(sponsor.logo_path);
+    const target = safeExternalUrl(placement.target_url || sponsor.website_url);
+    const card = (logo ? '<img class="sponsor-logo" src="' + escapeHTML(logo) + '" alt="' + escapeHTML(name) + '" loading="lazy">' : '<span class="sponsor-mark">X</span>') +
+      '<span class="sponsor-copy"><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(name) + '</small>' +
+      (description ? '<span>' + escapeHTML(description) + '</span>' : '') + '</span>';
+    return { placement, target, card };
+  });
+  $("partners").classList.toggle("is-hidden", sponsorCards.length === 0);
+  $("partnersNav").classList.toggle("is-hidden", sponsorCards.length === 0);
+  $("sponsorsGrid").innerHTML = sponsorCards.map(({ placement, target, card }) => {
+    if (!target) return '<article class="sponsor-card">' + card + '</article>';
+    return '<a class="sponsor-card" href="' + escapeHTML(target) + '" target="_blank" rel="noopener noreferrer" data-sponsor-click="' + escapeHTML(placement.id) + '">' + card + '</a>';
+  }).join("");
+  $("sponsorsGrid").querySelectorAll("[data-sponsor-click]").forEach((link) => {
+    link.addEventListener("click", () => {
+      publicApi("public.trackEvent", {
+        eventType: "sponsor_click",
+        visitorId: state.visitorId,
+        path: window.location.pathname,
+        referrer: document.referrer,
+        entityId: link.dataset.sponsorClick,
+        metadata: { placement_key: String((placements.find((item) => item.id === link.dataset.sponsorClick) || {}).placement_key || "") }
+      }).catch((error) => console.debug("Sponsor click tracking was not recorded:", error));
+    });
+  });
 
   const stories = state.content.stories || [];
   if (!stories.length) {

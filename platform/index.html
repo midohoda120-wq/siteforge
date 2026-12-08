@@ -38,6 +38,8 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#experience" data-i18n="navExperience">The experience</a>
         <a href="#episodes" data-i18n="navEpisodes">Episodes</a>
+        <a id="castNav" class="is-hidden" href="#cast" data-i18n="navCast">Cast</a>
+        <a id="partnersNav" class="is-hidden" href="#partners" data-i18n="navPartners">Partners</a>
         <a href="#stories" data-i18n="navStories">Stories</a>
         <a href="#vote" data-i18n="navVote">Your choice</a>
         <a href="#join" data-i18n="navJoin">Join the show</a>
@@ -109,6 +111,24 @@
         <div id="episodesGrid" class="content-grid">
           <div class="empty-state" data-i18n="loadingContent">Loading the latest content…</div>
         </div>
+      </section>
+
+      <section id="cast" class="cast-section section-shell is-hidden">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="castEyebrow">THE PEOPLE BEHIND THE STORY</p>
+          <h2 data-i18n="castTitle">Meet the people.</h2>
+          <p data-i18n="castIntro">Meet the participants and people whose stories shape the experience.</p>
+        </div>
+        <div id="castGrid" class="content-grid"></div>
+      </section>
+
+      <section id="partners" class="partners-section section-shell is-hidden">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="partnersEyebrow">WITH THE SUPPORT OF</p>
+          <h2 data-i18n="partnersTitle">Our partners.</h2>
+          <p data-i18n="partnersIntro">The organisations supporting the experience.</p>
+        </div>
+        <div id="sponsorsGrid" class="sponsors-grid"></div>
       </section>
 
       <section id="vote" class="vote-section section-shell">
