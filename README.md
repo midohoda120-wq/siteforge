@@ -6,11 +6,11 @@ Back to X is a story-led relationship and conversation format built around unfin
 
 This repository began as the earlier `siteforge` website implementation. The active Supabase Edge Function was recovered from the live Back to X project into `supabase/functions/back-to-x-api/index.ts` on 8 December 2026 so the deployed backend can be reviewed and version-controlled.
 
-**Important:** the Vercel deployments currently have no verified Git source mapping to this repository, and the old root website/API files are not proven to match the active deployments. This branch is a source-recovery and production-audit branch, not an instruction to redeploy the old website.
+**Important:** the legacy Vercel project `back_to_x` is connected to this repository and produces Git preview deployments. Its current production deployment is still the older `main` release. The separate `back-to-x-live` and `back-to-x-immersive` projects were manually deployed and have no verified Git source mapping to this repository. The old root website/API files are not proven to match those manually deployed sites. This branch is a source-recovery and platform-preview branch, not an instruction to redeploy or promote any existing production domain.
 
 ## Current architecture
 
-- **Website hosting:** Vercel projects `back-to-x-live` and `back-to-x-immersive`.
+- **Website hosting:** Vercel project `back_to_x` (Git-connected preview and existing legacy production deployment), plus the separate manually deployed `back-to-x-live` and `back-to-x-immersive` projects.
 - **Backend:** Supabase project `zdwawtqhmfbijgmacayq`.
 - **API:** Supabase Edge Function `back-to-x-api`.
 - **Database:** PostgreSQL with RLS enabled for the public application tables.
@@ -21,7 +21,9 @@ This repository began as the earlier `siteforge` website implementation. The act
 
 - `supabase/functions/back-to-x-api/index.ts` — recovered deployed API source (version 25 at recovery).
 - `supabase/config.toml` — Supabase CLI function configuration.
-- `docs/production-readiness-2026-12-08.md` — verified production inventory, security findings, and release blockers.
+- `docs/production-readiness-2026-12-08.md` — verified infrastructure inventory, security findings, and initial release blockers.
+- `docs/deployment-routing-2026-12-08.md` — current Vercel/Cloudflare routing, preview state, and deployment boundaries.
+- `docs/xora-platform-and-auth-2026-12-08.md` — the new bilingual platform shell, account model and launch gates.
 - `functions/api/` and the root static-site files — legacy implementation; treat as historical until reconciled against the deployed Vercel source.
 
 ## Release rules
