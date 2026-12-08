@@ -1,0 +1,66 @@
+name: XORA platform CI
+
+on:
+  push:
+    branches:
+      - main
+      - codex/back-to-x-source-recovery-20261208
+    paths:
+      - "platform/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "supabase/migrations/**"
+      - "supabase/functions/back-to-x-api/index.ts"
+      - ".github/workflows/platform-ci.yml"
+  pull_request:
+    paths:
+      - "platform/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "supabase/migrations/**"
+      - "supabase/functions/back-to-x-api/index.ts"
+      - ".github/workflows/platform-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-build:
+    name: Domain tests and multi-page production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build both website routes
+        run: npm run build
+
+  edge-function:
+    name: Check recovered Supabase Edge Function
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Edge Function
+        run: deno check --node-modules-dir=auto --no-lock supabase/functions/back-to-x-api/index.ts

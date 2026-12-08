@@ -1,14 +1,14 @@
 {
   "name": "website-app",
   "version": "1.0.0",
-  "description": "",
+  "description": "XORA platform with the Back to X flagship experience",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test platform/domain.test.mjs",
     "dev": "vite",
-    "build": "vite build"
+    "build": "npm run test && vite build"
   },
-  "keywords": [],
+  "keywords": ["xora", "back-to-x", "stories"],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
