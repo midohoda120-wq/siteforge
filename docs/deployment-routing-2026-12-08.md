@@ -21,7 +21,7 @@ The new XORA platform is built as a separate route at:
 
 The Vercel deployment is READY and its target is \`preview\`, not \`production\`. The route is marked \`noindex,nofollow\`. Vercel project SSO protection may require the team account to access preview deployments.
 
-The Vercel Git check passed for the source commit. GitHub Actions also passed the platform unit tests/build and Deno type-check for the recovered Edge Function.
+The latest Vercel Git preview for commit `affb002c71eb954f96993d0881daf26c3ddd3cc0` is READY. GitHub Actions passed seven unit tests, the multi-page Vite build, and Deno type-check for the recovered Edge Function including the new translation route.
 
 ## Cloudflare Pages warning
 
@@ -33,7 +33,7 @@ The Vercel preview build and GitHub Actions are green; that does not establish t
 
 - Supabase project \`zdwawtqhmfbijgmacayq\` is healthy.
 - The currently deployed production Edge Function remains version 25.
-- The recovered source contains type fixes and sponsor-impression rate limiting and has passed Deno type-check, but that source has **not** been deployed to the production function.
+- The recovered source contains type fixes, sponsor-impression rate limiting, and the bilingual translation read/write path. It has passed Deno type-check, but that source has **not** been deployed to the production function.
 - The owner-scoped \`user_profiles\` migration has been applied to the Supabase database. It adds the account profile table and auth-user trigger; it does not modify the programme content tables or administrator credentials.
 
 ## Current release decision
@@ -43,7 +43,7 @@ Keep PR #2 in draft. Do not merge, promote a Vercel production deployment, or de
 2. The live and immersive frontend source is reconciled with the source-controlled frontend.
 3. Supabase email delivery, sender, site URL and redirect allow-list are verified with a real test mailbox.
 4. Privacy/terms legal details are finalized.
-5. Arabic/English content fields and CMS controls are completed for programme data.
+5. Arabic/English translation management is now available in a separate private admin console; embedded translation fields in the existing content forms remain to be completed.
 6. Real-browser smoke tests are completed for account, recovery, voting, story/application submission, moderation, admin access, privacy flow, and mobile RTL/LTR.
 
 No existing production domain was promoted by this work.

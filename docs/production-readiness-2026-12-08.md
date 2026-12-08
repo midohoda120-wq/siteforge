@@ -69,9 +69,9 @@ The current database contains no published seasons, episodes, cast members, appr
 
 ### P1 — implement the requested bilingual platform experience
 
-The observed deployments are separate English and Arabic experiences, rather than a single verified application with a first-entry language choice and an in-account language switch. The current database inventory has administrator accounts and sessions, but no application-level public user account/profile system was observed. Therefore the latest requested onboarding requirements—language selection before/at account creation, user registration, persistent locale preference, and in-account switching—are not complete in the inspected production system.
+The recovery branch now contains a separate XORA preview at `/platform/` with first-entry Arabic/English selection, RTL/LTR switching, Supabase Auth sign-up/sign-in, email password recovery, profile editing and saved locale preference. Two owner-scoped database migrations add `user_profiles` and service-managed `content_translations`; the public profile table is accessible only to its owner, and translation rows are accessible only through the service-role Edge Function. A private admin translation console is also in source control.
 
-This needs a product-level implementation with Arabic RTL and English LTR coverage across the entire user journey, email verification, secure account recovery, consent, session management, and appropriate access controls. Do not simulate registration with the administrator account table.
+These capabilities are **not yet deployed to the existing production frontend or production Edge Function**. Supabase email provider/SMTP sender, site URL and redirect allow-list have not been verified with a real mailbox. Embedded translation controls in the existing admin content forms and real-browser E2E tests remain outstanding. Do not simulate public registration with the administrator account table.
 
 ### P1 — complete privacy operations
 
@@ -79,7 +79,7 @@ The privacy endpoint records a request and the administrator action updates its 
 
 ### P1 — automate release validation
 
-The accessible legacy repository has a placeholder `npm test` script that always exits with an error. The current frontend/backend release path lacks verified end-to-end checks in the accessible source repository. The recovery branch adds Deno format/type checks for the recovered Edge Function; these checks still need to run in GitHub Actions and do not replace end-to-end testing.
+The recovery branch replaces the placeholder test script with seven Node unit tests and a Vite multi-page build. GitHub Actions has passed those tests/build and Deno type-check of the recovered Edge Function. These checks do not replace real-browser end-to-end testing.
 
 Recommended smoke tests before a production release:
 1. Public home content loads without exposing drafts or private submissions.
@@ -105,7 +105,7 @@ Recommended smoke tests before a production release:
 
 **Infrastructure:** Supabase is healthy and the latest observed `back-to-x-live` deployment is READY on the production target.  
 **Backend security review:** the inspected table grants and SECURITY DEFINER execute privileges are appropriately restricted; no production change was needed for those items.  
-**Source control:** incomplete; deployed frontend source is not yet safely aligned with Git.  
-**Product completeness:** not ready for a final public launch under the expanded bilingual-account-platform requirements.
+**Source control:** the recovered API and new XORA preview are version-controlled on a draft PR; the two separately deployed Vercel frontends remain incompletely reconciled with Git, and Cloudflare Pages reports a separate build failure that still needs investigation.  
+**Product completeness:** the XORA and translation preview builds pass, but production Auth email delivery, the Supabase Edge Function update, embedded CMS translation controls, legal notices, real programme content and E2E tests remain outstanding. Not ready for final public launch.
 
 No production promotion or deployment should be attempted from the old `siteforge` root until the frontend source has been recovered and the release pipeline has passed tests.

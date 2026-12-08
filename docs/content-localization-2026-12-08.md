@@ -2,7 +2,7 @@
 
 **Date:** 8 December 2026  
 **Branch:** \`codex/back-to-x-source-recovery-20261208\`  
-**Status:** source implementation and database migration; Edge Function deployment still pending.
+**Status:** translation table and private admin translation console are implemented in source control; CI passes; the Edge Function deployment is still pending.
 
 ## Translation storage
 
@@ -47,4 +47,4 @@ The translation route is served as \`?action=translation-console\` by the existi
 
 ## Release gate
 
-The migration has been applied to Supabase project \`zdwawtqhmfbijgmacayq\`. The updated Edge Function source now includes the translation read/write path and the private translation console, but this updated function has **not** been deployed to Supabase. It must pass Deno type-check and the full CI suite before a controlled preview deployment of the function, then API smoke tests with the current admin login and public content read. Do not describe the production API as translation-enabled until that deployment is verified.
+The migration has been applied to Supabase project \`zdwawtqhmfbijgmacayq\`. The updated Edge Function source now includes the translation read/write path and the private translation console, but this updated function has **not** been deployed to Supabase. The updated source has passed Deno type-check and the full GitHub Actions suite, including the seven platform tests and both Vite entry points. The source is ready for a controlled Edge Function preview/deployment step, followed by API smoke tests with the current admin login and public content read. Do not describe the production API as translation-enabled until that deployment is verified.

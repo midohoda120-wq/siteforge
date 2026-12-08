@@ -24,6 +24,7 @@ This repository began as the earlier `siteforge` website implementation. The act
 - `docs/production-readiness-2026-12-08.md` — verified infrastructure inventory, security findings, and initial release blockers.
 - `docs/deployment-routing-2026-12-08.md` — current Vercel/Cloudflare routing, preview state, and deployment boundaries.
 - `docs/xora-platform-and-auth-2026-12-08.md` — the new bilingual platform shell, account model and launch gates.
+- `docs/content-localization-2026-12-08.md` — translation schema, private admin workflow and rollout status.
 - `functions/api/` and the root static-site files — legacy implementation; treat as historical until reconciled against the deployed Vercel source.
 
 ## Release rules
