@@ -1,0 +1,39 @@
+name: Back to X backend checks
+
+on:
+  push:
+    branches:
+      - main
+      - codex/back-to-x-source-recovery-20261208
+    paths:
+      - "supabase/functions/back-to-x-api/**"
+      - "supabase/config.toml"
+      - ".github/workflows/back-to-x-backend.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/back-to-x-api/**"
+      - "supabase/config.toml"
+      - ".github/workflows/back-to-x-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format and type-check deployed Edge Function
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check formatting
+        run: deno fmt --check supabase/functions/back-to-x-api/index.ts
+
+      - name: Type-check Edge Function
+        run: deno check --no-lock supabase/functions/back-to-x-api/index.ts
