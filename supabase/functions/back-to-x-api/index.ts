@@ -185,8 +185,17 @@ return { option_id: option.id, count: countResult.count || 0 };
   }
   const activeMessages = (messagesRes.data || []).filter((message) => (!message.starts_at || message.starts_at <= now) && (!message.ends_at || message.ends_at >= now));
   const activeSponsorPlacements = (sponsorPlacementsRes.data || []).filter((item) => (!item.starts_at || item.starts_at <= now) && (!item.ends_at || item.ends_at >= now));
-  const impressionUpdates = await Promise.all(activeSponsorPlacements.map((item) => supabase.rpc('record_sponsor_placement_event', { p_placement_id: item.id, p_event_type: 'sponsor_impression' })));
-  for (const update of impressionUpdates) if (update.error) throw update.error;
+  // Count at most one impression per IP/UA fingerprint and placement every 30 minutes.
+  // This keeps ordinary refreshes and simple bot loops from inflating sponsor reporting.
+  const impressionUpdates = await Promise.all(activeSponsorPlacements.map(async (item) => {
+    const allowed = await enforcePublicRateLimit(request, 'sponsor-impression:' + item.id, 1, 30);
+    if (!allowed) return null;
+    return await supabase.rpc('record_sponsor_placement_event', {
+      p_placement_id: item.id,
+      p_event_type: 'sponsor_impression',
+    });
+  }));
+  for (const update of impressionUpdates) if (update?.error) throw update.error;
   return response({
     settings: settingsRes.data,
     seasons: seasonsRes.data || [],
