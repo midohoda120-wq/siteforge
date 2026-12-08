@@ -75,7 +75,7 @@ These capabilities are **not yet deployed to the existing production frontend or
 
 ### P1 — complete privacy operations
 
-The privacy endpoint records a request and the administrator action updates its review status. A completed status alone does not prove that access, correction, deletion, or consent withdrawal has actually been fulfilled. Establish a verified operational workflow and retention/deletion policy before representing those requests as fully automated.
+The privacy endpoint records a request and the administrator action updates its review status. The XORA privacy page now includes a bilingual request form for access, correction, deletion or consent withdrawal. A completed status alone does not prove that a request has actually been fulfilled; identity verification, actual data operations and a retention/deletion policy remain manual release gates.
 
 ### P1 — automate release validation
 
