@@ -233,10 +233,8 @@ return { option_id: option.id, count: countResult.count || 0 };
     : [];
   collectIds(pollOptionsForTranslations);
   for (const placement of activeSponsorPlacements) {
-    const sponsorRows = placement.sponsors as unknown as Record<string, unknown>[];
-    for (const sponsor of sponsorRows || []) {
-      if (sponsor?.id) translationIds.add(String(sponsor.id));
-    }
+    const sponsor = placement.sponsors as Record<string, unknown> | null;
+    if (sponsor?.id) translationIds.add(String(sponsor.id));
   }
 
   const translationResult = await supabase.from('content_translations')
@@ -255,7 +253,8 @@ return { option_id: option.id, count: countResult.count || 0 };
   applyContentTranslations('site_link', (linksRes.data || []) as Record<string, unknown>[], translationRows);
   applyContentTranslations('sponsor_placement', activeSponsorPlacements as Record<string, unknown>[], translationRows);
   const sponsorRecords = activeSponsorPlacements
-    .flatMap((placement) => (placement.sponsors || []) as unknown as Record<string, unknown>[]);
+    .map((placement) => placement.sponsors as Record<string, unknown> | null)
+    .filter((sponsor): sponsor is Record<string, unknown> => Boolean(sponsor));
   applyContentTranslations('sponsor', sponsorRecords, translationRows);
   // Count at most one impression per IP/UA fingerprint and placement every 30 minutes.
   // This keeps ordinary refreshes and simple bot loops from inflating sponsor reporting.
@@ -832,10 +831,14 @@ async function adminAction(request: Request, body: Record<string, unknown>, admi
       if (episodeCount.error) throw episodeCount.error;
       if ((episodeCount.count || 0) > 0) return response({ error: 'لا يمكن حذف موسم مرتبط بحلقات. انقل الحلقات إلى موسم آخر أولًا.' }, 409);
     }
+    let pollOptionIds: string[] = [];
     if (entity === 'poll') {
       const voteCount = await supabase.from('audience_votes').select('id', { count: 'exact', head: true }).eq('poll_id', id);
       if (voteCount.error) throw voteCount.error;
       if ((voteCount.count || 0) > 0) return response({ error: 'هذا التصويت يحتوي على أصوات محفوظة. أغلقه بدل حذفه حتى تظل النتائج والسجلات محفوظة.' }, 409);
+      const options = await supabase.from('poll_options').select('id').eq('poll_id', id);
+      if (options.error) throw options.error;
+      pollOptionIds = (options.data || []).map((option) => String(option.id));
     }
     if (entity === 'media') {
       const { data: mediaRow, error: mediaError } = await supabase.from('media_assets').select('object_path').eq('id', id).maybeSingle();
@@ -844,6 +847,28 @@ async function adminAction(request: Request, body: Record<string, unknown>, admi
     }
     const { error } = await supabase.from(table).delete().eq('id', id);
     if (error) throw error;
+
+    const translationTypeByEntity: Record<string, string> = {
+      season: 'season',
+      episode: 'episode',
+      cast: 'cast_member',
+      message: 'message',
+      link: 'site_link',
+      poll: 'poll',
+      sponsor: 'sponsor',
+      placement: 'sponsor_placement',
+    };
+    const translationType = translationTypeByEntity[entity];
+    if (translationType) {
+      const { error: translationDeleteError } = await supabase.from('content_translations')
+        .delete().eq('entity_type', translationType).eq('entity_id', id);
+      if (translationDeleteError) throw translationDeleteError;
+    }
+    if (entity === 'poll' && pollOptionIds.length) {
+      const { error: optionTranslationsError } = await supabase.from('content_translations')
+        .delete().eq('entity_type', 'poll_option').in('entity_id', pollOptionIds);
+      if (optionTranslationsError) throw optionTranslationsError;
+    }
     await logAudit(admin.adminId, admin.username, `${entity}.deleted`, entity, id);
     return response({ success: true });
   }
