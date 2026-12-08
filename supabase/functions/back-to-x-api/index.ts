@@ -63,7 +63,10 @@ async function hmac(value: string): Promise<string> {
 
 async function passwordHash(password: string, saltBase64: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: fromBase64(saltBase64), iterations: 210000, hash: 'SHA-256' }, key, 256);
+  const decodedSalt = fromBase64(saltBase64);
+  const saltBuffer = new ArrayBuffer(decodedSalt.byteLength);
+  new Uint8Array(saltBuffer).set(decodedSalt);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBuffer, iterations: 210000, hash: 'SHA-256' }, key, 256);
   return base64(new Uint8Array(bits));
 }
 
@@ -169,7 +172,7 @@ async function publicHome(request: Request) {
   ]);
   for (const result of [settingsRes, seasonsRes, episodesRes, castRes, storiesRes, pollRes, messagesRes, linksRes, sponsorPlacementsRes]) if (result.error) throw result.error;
   const poll = pollRes.data;
-  let pollPayload = null;
+  let pollPayload: Record<string, unknown> | null = null;
   if (poll && (!poll.starts_at || poll.starts_at <= now) && (!poll.ends_at || poll.ends_at >= now)) {
     const { data: options, error } = await supabase.from('poll_options').select('id,label,description,display_order').eq('poll_id', poll.id).order('display_order');
     if (error) throw error;
